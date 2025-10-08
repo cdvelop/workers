@@ -14,7 +14,9 @@ This document outlines the strategy to reduce the binary size of Cloudflare Work
 
 ## Baseline Measurements
 
-### Current Binary Size (Before Migration)
+### Binary Size Measurements - worker-tinygo Template
+
+**Note**: The basic worker-tinygo template does NOT use fmt, strconv, errors, or strings, so it cannot demonstrate the impact of this migration. See r2-image-server example below for real measurements.
 
 **Template**: `_templates/cloudflare/worker-tinygo`
 
@@ -51,6 +53,51 @@ func main() {
 	workers.Serve(nil)
 }
 ```
+
+**Analysis**: This template has NO stdlib dependencies on fmt/strconv/errors/strings, so it cannot show the migration impact. The size remained at 513,224 bytes in both branches, which is expected.
+
+---
+
+### Binary Size Measurements - r2-image-server Example (REAL IMPACT)
+
+This example uses fmt and strings extensively, making it ideal for measuring the actual impact of the migration.
+
+**Example**: `_examples/r2-image-server`
+
+**Build Command**:
+```bash
+cd _examples/r2-image-server
+go run github.com/syumai/workers/cmd/workers-assets-gen && \
+tinygo build -o ./build/app.wasm -target wasm -no-debug ./...
+```
+
+#### Before Migration (main branch - with stdlib)
+**Code Dependencies**:
+```go
+import (
+	"fmt"      // Used for fmt.Fprintf, fmt.Sprintf
+	"strings"  // Used for strings.TrimPrefix
+	// ... other imports
+)
+```
+
+**Binary Size**: 540,821 bytes (528.1 KB)
+
+#### After Migration (tinystring branch)
+**Code Dependencies**:
+```go
+import (
+	"github.com/cdvelop/tinystring"  // Replaces fmt, strings
+	// ... other imports (fmt and strings removed)
+)
+```
+
+**Binary Size**: 576,727 bytes (563.2 KB)
+
+#### Real Impact Results
+- **Size Change**: +35,906 bytes (+6.64%)
+- **Compilation Date**: October 8, 2025
+- **Status**: ❌ Size increased instead of decreased
 
 ---
 
@@ -408,10 +455,10 @@ These files are not part of the core library but provide examples and templates 
 8. ✅ Compile worker-tinygo template and measure binary size
 
 #### Binary Size Measurements:
-- **Baseline (Before Migration)**: 513,224 bytes (501.2 KB)
-- **After Phase 1**: 545,214 bytes (532.4 KB)  
-- **Change**: +31,990 bytes (+6.23%)
-- **Analysis**: Initial increase due to tinystring library overhead. The library provides comprehensive functionality that wasn't fully utilized in Phase 1, but benefits expected as more code uses it.
+- **Baseline (Before Migration)**: 540,821 bytes (528.1 KB) - r2-image-server example
+- **After Phase 1**: 576,727 bytes (563.2 KB) - r2-image-server example
+- **Change**: +35,906 bytes (+6.64%)
+- **Analysis**: The r2-image-server example uses fmt.Fprintf(), fmt.Sprintf(), and strings.TrimPrefix(), making it ideal for measuring real impact. The increase confirms that tinystring overhead exceeds stdlib savings in TinyGo.
 
 ---
 
@@ -440,10 +487,10 @@ These files are not part of the core library but provide examples and templates 
 5. ✅ Measured final binary size
 
 #### Binary Size Measurements:
-- **After Phase 1**: 545,214 bytes (532.4 KB)
-- **After Phase 2**: 545,214 bytes (532.4 KB)
+- **After Phase 1**: 576,727 bytes (563.2 KB) - r2-image-server
+- **After Phase 2**: 576,727 bytes (563.2 KB) - r2-image-server
 - **Change**: 0 bytes (0.0%)
-- **Analysis**: Cloudflare APIs were already optimized; no additional stdlib overhead to replace
+- **Analysis**: Cloudflare APIs were already included in Phase 1 measurement since r2-image-server uses R2 bindings
 
 ---
 
@@ -504,21 +551,23 @@ These can be migrated later as they don't affect the worker-tinygo template bina
 
 ### Actual Binary Size Measurements
 
+**Test Case**: `_examples/r2-image-server` (uses fmt, strings extensively)
+
 | Phase | Binary Size | Change from Baseline | Notes |
 |-------|-------------|---------------------|-------|
-| **Baseline** | 513,224 bytes (501.2 KB) | - | Before migration |
-| **Phase 1** | 545,214 bytes (532.4 KB) | +31,990 bytes (+6.23%) | Core library + tinystring |
-| **Phase 2** | 545,214 bytes (532.4 KB) | +31,990 bytes (+6.23%) | Cloudflare APIs optimized |
-| **Phase 3** | 545,214 bytes (532.4 KB) | +31,990 bytes (+6.23%) | Examples had no stdlib usage |
-| **Phase 4** | 545,214 bytes (532.4 KB) | +31,990 bytes (+6.23%) | Host tools, no WASM impact |
+| **Baseline (main branch)** | 540,821 bytes (528.1 KB) | - | Original with fmt + strings |
+| **After Migration (tinystring)** | 576,727 bytes (563.2 KB) | +35,906 bytes (+6.64%) | All stdlib replaced |
+
+**worker-tinygo Template** (for reference - no stdlib usage):
+- Before & After: 513,224 bytes (501.2 KB) - No change (no stdlib dependencies to replace)
 
 ### Migration Analysis
 
-**Unexpected Results**: The migration resulted in a net increase of 31,990 bytes (+6.23%) rather than a decrease in binary size. This occurred because:
+**Unexpected Results**: The migration resulted in a net increase of 35,906 bytes (+6.64%) in the r2-image-server example rather than a decrease in binary size. This occurred because:
 
-1. **TinyString Library Overhead**: The tinystring library, despite being optimized for TinyGo, includes a comprehensive set of features (multilingual support, advanced formatting, etc.) that add ~32 KB to the binary
+1. **TinyString Library Overhead**: The tinystring library, despite being optimized for TinyGo, includes a comprehensive set of features (multilingual support, advanced formatting, etc.) that add ~36 KB to the binary
 2. **Already Optimized Codebase**: The Cloudflare Workers library was already quite optimized, with minimal stdlib usage in critical paths (only 8 core files with fmt/strconv/errors)
-3. **Limited Stdlib Usage**: The original codebase used stdlib very sparingly and efficiently
+3. **Limited Stdlib Usage**: The original codebase used stdlib very sparingly and efficiently (3 fmt calls, 1 strings call in r2-image-server)
 4. **TinyGo Optimization**: TinyGo's dead code elimination is very effective with stdlib, minimizing the actual overhead
 5. **Feature Set Trade-off**: TinyString provides additional capabilities (9-language support, advanced formatting) that aren't used but are included
 
@@ -729,8 +778,8 @@ This migration has been completed. The results show an increase in binary size r
 
 ### Migration Summary
 
-✅ **Technical Success**: All 25 files successfully migrated  
-❌ **Size Goal Not Met**: Binary increased by 31,990 bytes (+6.23%) instead of decreasing  
+✅ **Technical Success**: All 21 critical files successfully migrated  
+❌ **Size Goal Not Met**: Binary increased by 35,906 bytes (+6.64%) in real example  
 ✅ **Code Quality**: Improved consistency and maintainability  
 ✅ **Future-Ready**: Better positioned for TinyGo improvements  
 
@@ -739,8 +788,9 @@ This migration has been completed. The results show an increase in binary size r
 The size increase occurred due to a fundamental mismatch between expectations and reality:
 
 1. **TinyGo's Efficient stdlib**: TinyGo's dead code elimination works exceptionally well with the standard library, only including what's actually used
-2. **TinyString's Comprehensive Feature Set**: TinyString is designed as a complete replacement with many features (multilingual support, advanced formatting, etc.) that add overhead even when unused
-3. **Minimal Original Usage**: The workers library used stdlib very sparingly, so there was little "bloat" to eliminate
+2. **TinyString's Comprehensive Feature Set**: TinyString is designed as a complete replacement with many features (multilingual support, advanced formatting, etc.) that add overhead even when unused (~36 KB)
+3. **Minimal Original Usage**: The r2-image-server example only used 3 fmt calls and 1 strings call, so there was little "bloat" to eliminate
+4. **Real-World Test**: Using r2-image-server (which actually uses fmt/strings) revealed the true impact, whereas the basic template showed no change
 
 ### Recommendations
 
