@@ -1,9 +1,10 @@
 package jsutil
 
 import (
-	"fmt"
 	"syscall/js"
 	"time"
+
+	"github.com/cdvelop/tinystring"
 )
 
 var (
@@ -48,7 +49,7 @@ func Error(msg string) js.Value {
 }
 
 func Errorf(format string, args ...any) js.Value {
-	return ErrorClass.New(fmt.Sprintf(format, args...))
+	return ErrorClass.New(tinystring.Fmt(format, args...))
 }
 
 // ArrayFrom calls Array.from to given argument and returns result Array.
@@ -69,7 +70,7 @@ func AwaitPromise(promiseVal js.Value) (js.Value, error) {
 	catch = js.FuncOf(func(_ js.Value, args []js.Value) any {
 		defer catch.Release()
 		result := args[0]
-		errCh <- fmt.Errorf("failed on promise: %s", result.Call("toString").String())
+		errCh <- tinystring.Errf("failed on promise: %s", result.Call("toString").String())
 		return js.Undefined()
 	})
 	promiseVal.Call("then", then).Call("catch", catch)

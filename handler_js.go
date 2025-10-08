@@ -4,11 +4,11 @@ package workers
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jshttp"
 	"github.com/syumai/workers/internal/jsutil"
 	"github.com/syumai/workers/internal/runtimecontext"
@@ -59,7 +59,7 @@ func (c *appCloser) Close() error {
 // handleRequest accepts a Request object and returns Response object.
 func handleRequest(reqObj js.Value) (js.Value, error) {
 	if httpHandler == nil {
-		return js.Value{}, fmt.Errorf("Serve must be called before handleRequest.")
+		return js.Value{}, tinystring.Err("Serve must be called before handleRequest.")
 	}
 	req, err := jshttp.ToRequest(reqObj)
 	if err != nil {

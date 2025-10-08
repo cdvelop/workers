@@ -1,9 +1,9 @@
 package cfruntimecontext
 
 import (
-	"errors"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -43,7 +43,7 @@ func MustGetRuntimeContextValue(key string) js.Value {
 	return val
 }
 
-var ErrValueNotFound = errors.New("execution context value for specified key not found")
+var ErrValueNotFound = tinystring.Err("execution context value for specified key not found")
 
 // GetRuntimeContextValue gets value for specified key from RuntimeContext.
 // - if the value is undefined, return error.

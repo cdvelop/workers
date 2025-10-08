@@ -1,7 +1,12 @@
 module github.com/syumai/workers/_examples/r2-image-server
 
-go 1.21.3
+go 1.22.0
 
-require github.com/syumai/workers v0.0.0-00010101000000-000000000000
+toolchain go1.24.4
+
+require (
+	github.com/cdvelop/tinystring v0.8.1
+	github.com/syumai/workers v0.0.0-00010101000000-000000000000
+)
 
 replace github.com/syumai/workers => ../../

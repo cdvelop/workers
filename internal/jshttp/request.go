@@ -5,10 +5,9 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
-	"strings"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -31,14 +30,14 @@ func ToRequest(req js.Value) (*http.Request, error) {
 	header := ToHeader(req.Get("headers"))
 
 	// ignore err
-	contentLength, _ := strconv.ParseInt(header.Get("Content-Length"), 10, 64)
+	contentLength, _ := tinystring.Convert(header.Get("Content-Length")).Int64()
 	return &http.Request{
 		Method:           req.Get("method").String(),
 		URL:              reqUrl,
 		Header:           header,
 		Body:             ToBody(req.Get("body")),
 		ContentLength:    contentLength,
-		TransferEncoding: strings.Split(header.Get("Transfer-Encoding"), ","),
+		TransferEncoding: tinystring.Convert(header.Get("Transfer-Encoding")).Split(","),
 		Host:             header.Get("Host"),
 	}, nil
 }

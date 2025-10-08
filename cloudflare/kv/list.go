@@ -1,9 +1,9 @@
 package kv
 
 import (
-	"fmt"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -72,7 +72,7 @@ func toListResult(v js.Value) (*ListResult, error) {
 	for i := 0; i < len(keys); i++ {
 		key, err := toListKey(keysVal.Index(i))
 		if err != nil {
-			return nil, fmt.Errorf("error converting to ListKey: %w", err)
+			return nil, tinystring.Errf("error converting to ListKey: %w", err)
 		}
 		keys[i] = key
 	}

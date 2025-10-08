@@ -4,10 +4,11 @@ import (
 	"bytes"
 	"embed"
 	"flag"
-	"fmt"
 	"io"
 	"os"
 	"path"
+
+	"github.com/cdvelop/tinystring"
 )
 
 //go:embed assets
@@ -41,7 +42,7 @@ func main() {
 		return
 	}
 	if err := runMain(Mode(mode), Runtime(runtime), buildDirPath); err != nil {
-		fmt.Fprintf(os.Stderr, "err: %v", err)
+		tinystring.Fprintf(os.Stderr, "err: %v", err)
 		os.Exit(1)
 	}
 }
@@ -73,7 +74,7 @@ func copyWasmExecJS(mode Mode, buildDirPath string) error {
 	case ModeGo:
 		fileName = "wasm_exec_go.js"
 	default:
-		return fmt.Errorf("unexpected mode: %s", mode)
+		return tinystring.Errf("unexpected mode: %s", mode)
 	}
 	destPath := path.Join(buildDirPath, "wasm_exec.js")
 	originPath := path.Join(assetDirPath, fileName)

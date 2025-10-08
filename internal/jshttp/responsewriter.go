@@ -3,10 +3,10 @@ package jshttp
 import (
 	"io"
 	"net/http"
-	"strconv"
 	"sync"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -62,6 +62,6 @@ func (w *ResponseWriter) Flush() {
 // ToJSResponse converts *ResponseWriter to JavaScript sides Response.
 //   - Response: https://developer.mozilla.org/docs/Web/API/Response
 func (w *ResponseWriter) ToJSResponse() js.Value {
-	contentLength, _ := strconv.ParseInt(w.HeaderValue.Get("Content-Length"), 10, 64)
+	contentLength, _ := tinystring.Convert(w.HeaderValue.Get("Content-Length")).Int64()
 	return newJSResponse(w.StatusCode, w.HeaderValue, contentLength, w.Reader, w.RawJSBody)
 }

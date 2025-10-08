@@ -3,19 +3,19 @@ package jshttp
 import (
 	"io"
 	"net/http"
-	"strconv"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
 func toResponse(res js.Value, body io.ReadCloser) (*http.Response, error) {
 	status := res.Get("status").Int()
 	header := ToHeader(res.Get("headers"))
-	contentLength, _ := strconv.ParseInt(header.Get("Content-Length"), 10, 64)
+	contentLength, _ := tinystring.Convert(header.Get("Content-Length")).Int64()
 
 	return &http.Response{
-		Status:        strconv.Itoa(status) + " " + res.Get("statusText").String(),
+		Status:        tinystring.Convert(status).String() + " " + res.Get("statusText").String(),
 		StatusCode:    status,
 		Header:        header,
 		Body:          body,

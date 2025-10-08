@@ -1,12 +1,11 @@
 package main
 
 import (
-	"fmt"
 	"io"
 	"log"
 	"net/http"
-	"strings"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers"
 	"github.com/syumai/workers/cloudflare/r2"
 )
@@ -41,7 +40,7 @@ func (s *server) post(w http.ResponseWriter, req *http.Request, key string) {
 	for _, obj := range objects.Objects {
 		if obj.Key == key {
 			w.WriteHeader(http.StatusBadRequest)
-			fmt.Fprintf(w, "key %s already exists\n", key)
+			tinystring.Fprintf(w, "key %s already exists\n", key)
 			return
 		}
 	}
@@ -74,11 +73,11 @@ func (s *server) get(w http.ResponseWriter, key string) {
 	}
 	if imgObj == nil {
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(fmt.Sprintf("image not found: %s", key)))
+		w.Write([]byte(tinystring.Fmt("image not found: %s", key)))
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=14400")
-	w.Header().Set("ETag", fmt.Sprintf("W/%s", imgObj.HTTPETag))
+	w.Header().Set("ETag", tinystring.Fmt("W/%s", imgObj.HTTPETag))
 	contentType := "application/octet-stream"
 	if imgObj.HTTPMetadata.ContentType != "" {
 		contentType = imgObj.HTTPMetadata.ContentType
@@ -103,7 +102,7 @@ func (s *server) delete(w http.ResponseWriter, key string) {
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	key := strings.TrimPrefix(req.URL.Path, "/")
+	key := tinystring.Convert(req.URL.Path).TrimPrefix("/").String()
 	switch req.Method {
 	case "GET":
 		s.get(w, key)

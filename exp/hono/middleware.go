@@ -1,9 +1,9 @@
 package hono
 
 import (
-	"fmt"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -33,7 +33,7 @@ func ChainMiddlewares(middlewares ...Middleware) Middleware {
 func init() {
 	runHonoMiddlewareCallback := js.FuncOf(func(_ js.Value, args []js.Value) any {
 		if len(args) > 1 {
-			panic(fmt.Errorf("too many args given to handleRequest: %d", len(args)))
+			panic(tinystring.Errf("too many args given to handleRequest: %d", len(args)))
 		}
 		nextFnObj := args[0]
 		var cb js.Func
@@ -56,7 +56,7 @@ func init() {
 
 func runHonoMiddleware(nextFnObj js.Value) error {
 	if middleware == nil {
-		return fmt.Errorf("ServeMiddleware must be called before runHonoMiddleware.")
+		return tinystring.Err("ServeMiddleware must be called before runHonoMiddleware.")
 	}
 	c := newContext(jsutil.RuntimeContext.Get("ctx"))
 	next := func() {

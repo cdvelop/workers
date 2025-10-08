@@ -2,9 +2,9 @@ package cron
 
 import (
 	"context"
-	"fmt"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers"
 	"github.com/syumai/workers/internal/jsutil"
 	"github.com/syumai/workers/internal/runtimecontext"
@@ -28,7 +28,7 @@ func runScheduler(eventObj js.Value) error {
 func init() {
 	runSchedulerCallback := js.FuncOf(func(_ js.Value, args []js.Value) any {
 		if len(args) != 1 {
-			panic(fmt.Errorf("invalid number of arguments given to runScheduler: %d", len(args)))
+			panic(tinystring.Errf("invalid number of arguments given to runScheduler: %d", len(args)))
 		}
 		eventObj := args[0]
 		var cb js.Func

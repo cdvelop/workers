@@ -1,9 +1,9 @@
 package d1
 
 import (
-	"errors"
+	. "github.com/cdvelop/tinystring"
 )
 
 var (
-	ErrDatabaseNotFound = errors.New("d1: database not found")
+	ErrDatabaseNotFound = Err("d1: database not found")
 )

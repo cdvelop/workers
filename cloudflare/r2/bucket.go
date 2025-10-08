@@ -1,10 +1,10 @@
 package r2
 
 import (
-	"fmt"
 	"io"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/cloudflare/internal/cfruntimecontext"
 	"github.com/syumai/workers/internal/jsutil"
 )
@@ -24,7 +24,7 @@ type Bucket struct {
 func NewBucket(varName string) (*Bucket, error) {
 	inst := cfruntimecontext.MustGetRuntimeContextEnv().Get(varName)
 	if inst.IsUndefined() {
-		return nil, fmt.Errorf("%s is undefined", varName)
+		return nil, tinystring.Errf("%s is undefined", varName)
 	}
 	return &Bucket{instance: inst}, nil
 }

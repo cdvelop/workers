@@ -2,9 +2,9 @@ package jshttp
 
 import (
 	"net/http"
-	"strings"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -18,7 +18,7 @@ func ToHeader(headers js.Value) http.Header {
 		entry := entries.Index(i)
 		key := entry.Index(0).String()
 		values := entry.Index(1).String()
-		for _, value := range strings.Split(values, ",") {
+		for _, value := range tinystring.Convert(values).Split(",") {
 			h.Add(key, value)
 		}
 	}

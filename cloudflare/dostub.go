@@ -1,10 +1,10 @@
 package cloudflare
 
 import (
-	"fmt"
 	"net/http"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/cloudflare/internal/cfruntimecontext"
 	"github.com/syumai/workers/internal/jshttp"
 	"github.com/syumai/workers/internal/jsutil"
@@ -22,7 +22,7 @@ type DurableObjectNamespace struct {
 func NewDurableObjectNamespace(varName string) (*DurableObjectNamespace, error) {
 	inst := cfruntimecontext.MustGetRuntimeContextEnv().Get(varName)
 	if inst.IsUndefined() {
-		return nil, fmt.Errorf("%s is undefined", varName)
+		return nil, tinystring.Errf("%s is undefined", varName)
 	}
 	return &DurableObjectNamespace{instance: inst}, nil
 }
@@ -40,7 +40,7 @@ func (ns *DurableObjectNamespace) IdFromName(name string) *DurableObjectId {
 // https://developers.cloudflare.com/workers/runtime-apis/durable-objects/#obtaining-an-object-stub
 func (ns *DurableObjectNamespace) Get(id *DurableObjectId) (*DurableObjectStub, error) {
 	if id == nil || id.val.IsUndefined() {
-		return nil, fmt.Errorf("invalid UniqueGlobalId")
+		return nil, tinystring.Err("invalid UniqueGlobalId")
 	}
 	stub := ns.instance.Call("get", id.val)
 	return &DurableObjectStub{val: stub}, nil

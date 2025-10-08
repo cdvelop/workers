@@ -1,9 +1,9 @@
 package r2
 
 import (
-	"fmt"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -26,7 +26,7 @@ func toObjects(v js.Value) (*Objects, error) {
 	for i := 0; i < len(objects); i++ {
 		obj, err := toObject(objectsVal.Index(i))
 		if err != nil {
-			return nil, fmt.Errorf("error converting to Object: %w", err)
+			return nil, tinystring.Errf("error converting to Object: %w", err)
 		}
 		objects[i] = obj
 	}

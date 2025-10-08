@@ -2,9 +2,9 @@ package cron
 
 import (
 	"context"
-	"errors"
 	"time"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/runtimecontext"
 )
 
@@ -17,7 +17,7 @@ type Event struct {
 func NewEvent(ctx context.Context) (*Event, error) {
 	obj := runtimecontext.MustExtractTriggerObj(ctx)
 	if obj.IsUndefined() {
-		return nil, errors.New("event is null")
+		return nil, tinystring.Err("event is null")
 	}
 
 	scheduledTimeVal := obj.Get("scheduledTime").Float()

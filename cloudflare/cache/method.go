@@ -1,10 +1,10 @@
 package cache
 
 import (
-	"errors"
 	"net/http"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jshttp"
 	"github.com/syumai/workers/internal/jsutil"
 )
@@ -24,7 +24,7 @@ func (c *Cache) Put(req *http.Request, res *http.Response) error {
 }
 
 // ErrCacheNotFound is returned when there is no matching cache.
-var ErrCacheNotFound = errors.New("cache not found")
+var ErrCacheNotFound = tinystring.Err("cache not found")
 
 // MatchOptions represents the options of the Match method.
 type MatchOptions struct {

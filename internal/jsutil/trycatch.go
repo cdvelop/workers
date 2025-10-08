@@ -1,8 +1,9 @@
 package jsutil
 
 import (
-	"errors"
 	"syscall/js"
+
+	"github.com/cdvelop/tinystring"
 )
 
 func TryCatch(fn js.Func) (js.Value, error) {
@@ -10,7 +11,7 @@ func TryCatch(fn js.Func) (js.Value, error) {
 	resultVal := fnResultVal.Get("result")
 	errorVal := fnResultVal.Get("error")
 	if !errorVal.IsUndefined() {
-		return js.Value{}, errors.New(errorVal.String())
+		return js.Value{}, tinystring.Err(errorVal.String())
 	}
 	return resultVal, nil
 }

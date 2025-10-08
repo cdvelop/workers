@@ -1,12 +1,11 @@
 package main
 
 import (
-	"fmt"
 	"io"
 	"log"
 	"net/http"
-	"strings"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers"
 	"github.com/syumai/workers/cloudflare/r2"
 )
@@ -28,7 +27,7 @@ func handler(w http.ResponseWriter, req *http.Request) {
 		handleErr(w, "failed to get R2Bucket\n", err)
 		return
 	}
-	imgPath := strings.TrimPrefix(req.URL.Path, "/")
+	imgPath := tinystring.Convert(req.URL.Path).TrimPrefix("/").String()
 	imgObj, err := bucket.Get(imgPath)
 	if err != nil {
 		handleErr(w, "failed to get R2Object\n", err)
@@ -36,11 +35,11 @@ func handler(w http.ResponseWriter, req *http.Request) {
 	}
 	if imgObj == nil {
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(fmt.Sprintf("image not found: %s", imgPath)))
+		w.Write([]byte(tinystring.Fmt("image not found: %s", imgPath)))
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=14400")
-	w.Header().Set("ETag", fmt.Sprintf("W/%s", imgObj.HTTPETag))
+	w.Header().Set("ETag", tinystring.Fmt("W/%s", imgObj.HTTPETag))
 	contentType := "application/octet-stream"
 	if imgObj.HTTPMetadata.ContentType != "" {
 		contentType = imgObj.HTTPMetadata.ContentType

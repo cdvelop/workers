@@ -1,12 +1,11 @@
 package r2
 
 import (
-	"errors"
-	"fmt"
 	"io"
 	"syscall/js"
 	"time"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/internal/jsutil"
 )
 
@@ -35,7 +34,7 @@ type Object struct {
 func (o *Object) BodyUsed() (bool, error) {
 	v := o.instance.Get("bodyUsed")
 	if v.IsUndefined() {
-		return false, errors.New("bodyUsed doesn't exist for this Object")
+		return false, tinystring.Err("bodyUsed doesn't exist for this Object")
 	}
 	return v.Bool(), nil
 }
@@ -45,11 +44,11 @@ func (o *Object) BodyUsed() (bool, error) {
 func toObject(v js.Value) (*Object, error) {
 	uploaded, err := jsutil.DateToTime(v.Get("uploaded"))
 	if err != nil {
-		return nil, fmt.Errorf("error converting uploaded: %w", err)
+		return nil, tinystring.Errf("error converting uploaded: %w", err)
 	}
 	r2Meta, err := toHTTPMetadata(v.Get("httpMetadata"))
 	if err != nil {
-		return nil, fmt.Errorf("error converting httpMetadata: %w", err)
+		return nil, tinystring.Errf("error converting httpMetadata: %w", err)
 	}
 	bodyVal := v.Get("body")
 	var body io.Reader
@@ -87,7 +86,7 @@ func toHTTPMetadata(v js.Value) (HTTPMetadata, error) {
 	}
 	cacheExpiry, err := jsutil.MaybeDate(v.Get("cacheExpiry"))
 	if err != nil {
-		return HTTPMetadata{}, fmt.Errorf("error converting cacheExpiry: %w", err)
+		return HTTPMetadata{}, tinystring.Errf("error converting cacheExpiry: %w", err)
 	}
 	return HTTPMetadata{
 		ContentType:        jsutil.MaybeString(v.Get("contentType")),

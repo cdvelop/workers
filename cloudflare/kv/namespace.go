@@ -1,9 +1,9 @@
 package kv
 
 import (
-	"fmt"
 	"syscall/js"
 
+	"github.com/cdvelop/tinystring"
 	"github.com/syumai/workers/cloudflare/internal/cfruntimecontext"
 )
 
@@ -21,7 +21,7 @@ type Namespace struct {
 func NewNamespace(varName string) (*Namespace, error) {
 	inst := cfruntimecontext.MustGetRuntimeContextEnv().Get(varName)
 	if inst.IsUndefined() {
-		return nil, fmt.Errorf("%s is undefined", varName)
+		return nil, tinystring.Errf("%s is undefined", varName)
 	}
 	return &Namespace{instance: inst}, nil
 }
